@@ -1,36 +1,72 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# MDverso
 
-## Getting Started
+API REST construida con Next.js App Router para gestionar carpetas y posts en formato Markdown, con soporte para generación de informes mediante IA.
 
-First, run the development server:
+## Stack
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+- **Next.js 15** — App Router, Route Handlers
+- **Prisma 7** — ORM con PostgreSQL
+- **Zod** — validación de esquemas
+- **Anthropic SDK** — generación de informes con tool calling
+
+## Estructura de la API
+
+### Folders
+
+| Método | Ruta | Descripción |
+|--------|------|-------------|
+| GET | `/api/folders` | Lista paginada de carpetas |
+| POST | `/api/folders` | Crear carpeta |
+| GET | `/api/folders/:slug` | Obtener carpeta con sus posts |
+| PATCH | `/api/folders/:slug` | Actualizar carpeta |
+| DELETE | `/api/folders/:slug` | Eliminar carpeta (posts → `folderId: null`) |
+
+### Posts
+
+| Método | Ruta | Descripción |
+|--------|------|-------------|
+| GET | `/api/posts` | Lista paginada de posts |
+| POST | `/api/posts` | Crear post (carpeta opcional) |
+| GET | `/api/posts/:slug` | Obtener post |
+| PATCH | `/api/posts/:slug` | Actualizar post |
+| DELETE | `/api/posts/:slug` | Eliminar post |
+
+## Paginación
+
+Todos los endpoints de listado aceptan `limit` (defecto: `10`, máx: `100`) y `page` (defecto: `1`).
+
+```
+GET /api/posts?limit=20&page=2
+GET /api/posts?folderSlug=mi-carpeta
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+La respuesta incluye:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```json
+{
+  "data": [],
+  "pagination": {
+    "total": 42,
+    "totalPages": 3,
+    "page": 2,
+    "limit": 20,
+    "hasNextPage": true,
+    "hasPrevPage": true
+  }
+}
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Variables de entorno
 
-## Learn More
+```env
+DATABASE_URL=postgresql://user:password@localhost:5432/mdverso
+```
 
-To learn more about Next.js, take a look at the following resources:
+## Instalación
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+npm install
+npx prisma generate
+npx prisma migrate dev
+npm run dev
+```
