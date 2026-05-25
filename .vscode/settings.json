@@ -1,0 +1,9 @@
+{
+	"editor.defaultFormatter": "biomejs.biome",
+	"[prisma]": {
+		"editor.defaultFormatter": "Prisma.prisma"
+	},
+	"[css]": {
+		"editor.defaultFormatter": "bradlc.vscode-tailwindcss"
+	}
+}
